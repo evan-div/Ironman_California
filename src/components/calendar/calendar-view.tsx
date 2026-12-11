@@ -155,10 +155,10 @@ export function CalendarView({
     const items: React.ReactNode[] = [
       ...data.sessions.map((s) => {
         const props = { session: s, linked: sameDayLinked(s), prefs: profile, compact: opts.compact, onOpen: () => setOpenSessionId(s.id) };
-        return <li key={s.id}>{opts.draggable ? <DraggableSessionChip {...props} /> : <SessionChip {...props} />}</li>;
+        return <li key={s.id} className="min-w-0">{opts.draggable ? <DraggableSessionChip {...props} /> : <SessionChip {...props} />}</li>;
       }),
       ...data.activities.map((a) => (
-        <li key={a.id}>
+        <li key={a.id} className="min-w-0">
           <ActivityChip activity={a} prefs={profile} compact={opts.compact} onOpen={() => setOpenActivityId(a.id)} />
         </li>
       )),
@@ -311,7 +311,7 @@ export function CalendarView({
                       </button>
                     )}
                   </div>
-                  <ul className={cn("grid content-start", view === "week" ? "gap-1.5" : "gap-1")}>{items}</ul>
+                  <ul className={cn("grid grid-cols-[minmax(0,1fr)] content-start", view === "week" ? "gap-1.5" : "gap-1")}>{items}</ul>
                   {hidden > 0 ? (
                     <Link href={href("week", date)} className="mt-1 px-1 text-[11px] text-forest hover:underline">
                       +{hidden} more
@@ -345,7 +345,7 @@ export function CalendarView({
                   </h3>
                   <span className="tnum text-[11px] text-faint-ink">{dayTotalsLabel(date)}</span>
                 </div>
-                {total > 0 ? <ul className="grid gap-1.5">{items}</ul> : <p className="px-1 py-1 text-[13px] text-faint-ink">Nothing planned</p>}
+                {total > 0 ? <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">{items}</ul> : <p className="px-1 py-1 text-[13px] text-faint-ink">Nothing planned</p>}
                 {dayActions(date, "mt-2.5")}
               </li>
             );
@@ -394,7 +394,7 @@ export function CalendarView({
               </Link>
             </div>
             {renderItems(selectedDay, {}).total > 0 ? (
-              <ul className="grid gap-1.5">{renderItems(selectedDay, {}).items}</ul>
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">{renderItems(selectedDay, {}).items}</ul>
             ) : (
               <p className="px-1 py-1 text-[13px] text-faint-ink">Nothing planned</p>
             )}
