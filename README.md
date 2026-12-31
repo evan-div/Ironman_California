@@ -142,6 +142,8 @@ It contains exactly: the goal event; seven phases; five provisional milestones; 
 
 A second pack, **Operation Get Off the Couch weeks 2–7**, lives in `src/lib/training/couch-plan.ts` under its own marker (`owner-ironman-california-2027-couch-plan-v1`). It adds the swim, run/walk, strength and rest days from Nov 23 to Jan 3 around the existing bike progression, and never changes the bike sessions or anything already logged. Because it has its own marker, an account that loaded the starter plan earlier gets an "Add the rest of the plan" button in Settings. The reasoning behind it is in [`docs/operation-get-off-the-couch.md`](docs/operation-get-off-the-couch.md).
 
+A third pack, **Base I** (Jan 4 – Feb 28, 2027), lives in `src/lib/training/base-plan.ts` under `owner-ironman-california-2027-base-1-v1` and contains every session for the phase, bike included. Accounts with the earlier packs get an "Add Base I to my calendar" button in Settings. See [`docs/base-1.md`](docs/base-1.md).
+
 ---
 
 ## Deploying to Vercel

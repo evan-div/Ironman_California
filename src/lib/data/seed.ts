@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/types/database";
+import { BASE_PLAN_SEED_KEY, basePlanSessions } from "@/lib/training/base-plan";
 import { COUCH_PLAN_SEED_KEY, couchPlanSessions } from "@/lib/training/couch-plan";
 import {
   OWNER_SEED_KEY,
@@ -8,6 +9,7 @@ import {
   seedMilestones,
   seedPhases,
   seedPlannedSessions,
+  type SeedSession,
 } from "@/lib/training/seed-data";
 
 export type SeedResult = { applied: boolean; reason?: "already-applied" };
@@ -55,21 +57,29 @@ export async function applyOwnerSeed(supabase: SupabaseClient<Database>, athlete
 }
 
 /**
- * Add Operation Get Off the Couch weeks 2–7 (swim, run, strength, rest) to ONE
- * athlete. Same guarantees as `applyOwnerSeed`, under its own marker, so an
- * account that loaded the starter plan earlier can still receive it, and the
- * starter plan's rows (and anything logged or edited) are never touched.
+ * Add a pack of planned sessions to ONE athlete. Same guarantees as
+ * `applyOwnerSeed`, under the pack's own marker, so an account that loaded
+ * earlier packs can still receive it, and existing rows (planned, logged or
+ * edited) are never touched.
  */
-export async function applyCouchPlan(supabase: SupabaseClient<Database>, athleteId: string): Promise<SeedResult> {
-  const existing = await supabase.from("athlete_seeds").select("seed_key").eq("athlete_id", athleteId).eq("seed_key", COUCH_PLAN_SEED_KEY).maybeSingle();
+async function applyPlanPack(supabase: SupabaseClient<Database>, athleteId: string, seedKey: string, sessions: SeedSession[]): Promise<SeedResult> {
+  const existing = await supabase.from("athlete_seeds").select("seed_key").eq("athlete_id", athleteId).eq("seed_key", seedKey).maybeSingle();
   if (existing.error) throw new Error(existing.error.message);
   if (existing.data) return { applied: false, reason: "already-applied" };
 
-  const rows = couchPlanSessions.map((s) => ({ ...s, athlete_id: athleteId, structured_workout: s.structured_workout as unknown as Json }));
+  const rows = sessions.map((s) => ({ ...s, athlete_id: athleteId, structured_workout: s.structured_workout as unknown as Json }));
   const { error } = await supabase.from("planned_sessions").upsert(rows, { onConflict: "athlete_id,seed_key", ignoreDuplicates: true });
   if (error) throw new Error(`The plan could not be applied: ${error.message}`);
 
-  const marker = await supabase.from("athlete_seeds").insert({ athlete_id: athleteId, seed_key: COUCH_PLAN_SEED_KEY });
+  const marker = await supabase.from("athlete_seeds").insert({ athlete_id: athleteId, seed_key: seedKey });
   if (marker.error && marker.error.code !== "23505") throw new Error(marker.error.message);
   return { applied: true };
 }
+
+/** Operation Get Off the Couch weeks 2–7: swim, run, strength and rest. */
+export const applyCouchPlan = (supabase: SupabaseClient<Database>, athleteId: string) =>
+  applyPlanPack(supabase, athleteId, COUCH_PLAN_SEED_KEY, couchPlanSessions);
+
+/** Base I, Jan 4 – Feb 28, 2027: every session, bike included. */
+export const applyBasePlan = (supabase: SupabaseClient<Database>, athleteId: string) =>
+  applyPlanPack(supabase, athleteId, BASE_PLAN_SEED_KEY, basePlanSessions);

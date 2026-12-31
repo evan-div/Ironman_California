@@ -77,7 +77,7 @@ export function SettingsForms({
   profile: Profile;
   event: GoalEvent | null;
   email: string | null;
-  starterPlan: "hidden" | "available" | "couch-plan" | "applied";
+  starterPlan: "hidden" | "available" | "couch-plan" | "base-plan" | "applied";
 }) {
   const { pending: seeding, run: runSeed } = useAction();
 
@@ -230,13 +230,15 @@ export function SettingsForms({
             {starterPlan === "applied"
               ? "Loaded into your account. It is only ever added once, so anything you have edited or deleted stays that way."
               : starterPlan === "couch-plan"
-                ? "Your starter plan is loaded. This adds the rest of Operation Get Off the Couch (November 23 – January 3): swim, run/walk, strength and rest days around your bike progression. Nothing you have logged or edited changes."
-                : "Adds the goal race, seven training phases, week one, the December bike progression, the swim, run, strength and rest days through January 3, and your two activities from November 16. Safe to run once; it never duplicates."}
+                ? "Your starter plan is loaded. This adds the rest of Operation Get Off the Couch (November 23 – January 3) and all of Base I (January 4 – February 28). Nothing you have logged or edited changes."
+                : starterPlan === "base-plan"
+                  ? "Base I is ready: eight weeks from January 4 to February 28, with every swim, ride, run, strength and rest day. Nothing you have logged or edited changes."
+                  : "Adds the goal race, seven training phases, week one, the December bike progression, the swim, run, strength and rest days through January 3, all of Base I through February 28, and your two activities from November 16. Safe to run once; it never duplicates."}
           </p>
-          {starterPlan === "available" || starterPlan === "couch-plan" ? (
+          {starterPlan !== "applied" ? (
             <Button className="mt-4" variant="secondary" disabled={seeding} onClick={() => runSeed(() => loadStarterPlan())}>
               {seeding ? <Loader2 className="animate-spin" /> : null}
-              {starterPlan === "couch-plan" ? "Add the rest of the plan" : "Load starter plan"}
+              {starterPlan === "couch-plan" ? "Add the rest of the plan" : starterPlan === "base-plan" ? "Add Base I to my calendar" : "Load starter plan"}
             </Button>
           ) : null}
         </Card>

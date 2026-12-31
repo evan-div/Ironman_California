@@ -171,7 +171,7 @@ export type SeedSession = {
   structured_workout: StructuredWorkout | null;
 };
 
-function tuesdayBike(date: string, minutes: number, note?: string): SeedSession {
+export function tuesdayBike(date: string, minutes: number, note?: string): SeedSession {
   return {
     seed_key: `plan:${date}:bike`,
     session_date: date,
@@ -185,7 +185,7 @@ function tuesdayBike(date: string, minutes: number, note?: string): SeedSession 
   };
 }
 
-function saturdayBike(date: string, minutes: number, note?: string): SeedSession {
+export function saturdayBike(date: string, minutes: number, note?: string): SeedSession {
   return {
     seed_key: `plan:${date}:bike`,
     session_date: date,

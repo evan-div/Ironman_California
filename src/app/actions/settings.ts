@@ -11,7 +11,7 @@ import {
 } from "@/lib/validations/settings";
 import { toNumberOrNull, toTextOrNull } from "@/lib/validations/common";
 import { parseDuration } from "@/lib/training/duration";
-import { applyCouchPlan, applyOwnerSeed } from "@/lib/data/seed";
+import { applyBasePlan, applyCouchPlan, applyOwnerSeed } from "@/lib/data/seed";
 import { isOwnerEmail } from "@/lib/data/auth";
 import { actionContext, dbError, fail, invalid, refreshApp, SIGNED_OUT } from "./helpers";
 
@@ -79,6 +79,7 @@ export async function loadStarterPlan(): Promise<ActionResult> {
   try {
     const base = await applyOwnerSeed(ctx.supabase, ctx.userId);
     const couch = await applyCouchPlan(ctx.supabase, ctx.userId);
+    const basePhase = await applyBasePlan(ctx.supabase, ctx.userId);
     refreshApp();
     return {
       ok: true,
@@ -86,8 +87,10 @@ export async function loadStarterPlan(): Promise<ActionResult> {
       message: base.applied
         ? "Starter plan loaded"
         : couch.applied
-          ? "Added the rest of Operation Get Off the Couch to your calendar"
-          : "The starter plan was already loaded — nothing was changed.",
+          ? "Added the rest of your plan through February 28 to your calendar"
+          : basePhase.applied
+            ? "Added Base I (January 4 – February 28) to your calendar"
+            : "The starter plan was already loaded — nothing was changed.",
     };
   } catch (e) {
     console.error("[loadStarterPlan]", e);
