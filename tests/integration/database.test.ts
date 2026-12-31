@@ -1,9 +1,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
-import { applyCouchPlan, applyOwnerSeed } from "@/lib/data/seed";
+import { applyBasePlan, applyCouchPlan, applyOwnerSeed } from "@/lib/data/seed";
 import { normalizeExternalActivity, upsertImportedActivity } from "@/lib/ingestion";
 import { OWNER_SEED_KEY, seedPlannedSessions } from "@/lib/training/seed-data";
+import { basePlanSessions } from "@/lib/training/base-plan";
 import { couchPlanSessions } from "@/lib/training/couch-plan";
 import { adminClient, anonClient, resetUser, signedInClient } from "../support/supabase";
 
@@ -274,6 +275,14 @@ describe("Get Off the Couch plan pack", () => {
     await a.from("planned_sessions").delete().eq("seed_key", couchPlanSessions[0].seed_key);
     expect(await applyCouchPlan(a, aId)).toEqual({ applied: false, reason: "already-applied" });
     expect(await seededRows(a)).toBe(before! + couchPlanSessions.length - 1);
+  });
+
+  it("adds Base I once on top of the earlier packs", async () => {
+    const before = await seededRows(a);
+    expect(await applyBasePlan(a, aId)).toEqual({ applied: true });
+    expect(await seededRows(a)).toBe(before! + basePlanSessions.length);
+    expect(await applyBasePlan(a, aId)).toEqual({ applied: false, reason: "already-applied" });
+    expect(await seededRows(a)).toBe(before! + basePlanSessions.length);
   });
 
   it("lands in one account only", async () => {
